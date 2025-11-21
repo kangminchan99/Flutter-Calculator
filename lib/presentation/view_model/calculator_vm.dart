@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_calculator/data/repository/calculator_repo_impl.dart';
-import 'package:flutter_calculator/domain/usecase/usecase.dart';
+
+import 'package:flutter_calculator/domain/entities/calculator_entity.dart';
+import 'package:flutter_calculator/domain/usecase/fetch_calculator_usecase.dart';
+import 'package:flutter_calculator/domain/usecase/save_calculator_usecase.dart';
 
 class CalculatorViewModel extends ValueNotifier<CalculatorEntity> {
   final FetchCalculatorUsecase _fetchCalculatorUsecase;
@@ -12,7 +14,9 @@ class CalculatorViewModel extends ValueNotifier<CalculatorEntity> {
   }
 
   Future<void> save() async {
-    await _saveCalculatorUsecase.execute(value);
+    final SaveCalculatorParams params = SaveCalculatorParams(value);
+
+    await _saveCalculatorUsecase.execute(params);
   }
 
   void calculate(String buttonText) {

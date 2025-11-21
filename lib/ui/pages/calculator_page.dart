@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_calculator/data/data_sources/calculator_shared_prefs.dart';
+import 'package:flutter_calculator/data/data_sources/local/abstract_calculator_shared_prefs.dart';
 import 'package:flutter_calculator/data/repository/calculator_repo_impl.dart';
-import 'package:flutter_calculator/domain/usecase/usecase.dart';
+import 'package:flutter_calculator/domain/entities/calculator_entity.dart';
+import 'package:flutter_calculator/domain/repository/abstract_calculator_repo.dart';
+import 'package:flutter_calculator/domain/usecase/fetch_calculator_usecase.dart';
+import 'package:flutter_calculator/domain/usecase/save_calculator_usecase.dart';
 import 'package:flutter_calculator/presentation/view_model/calculator_vm.dart';
 import 'package:flutter_calculator/ui/pages/widgets/calculator_board.dart';
 import 'package:flutter_calculator/ui/pages/widgets/calculator_button.dart';
@@ -13,9 +18,23 @@ class CalculatorPage extends StatefulWidget {
 }
 
 class _CalculatorPageState extends State<CalculatorPage> {
-  final CalculatorViewModel _viewModel = CalculatorViewModel(
-    FetchCalculatorUsecase(),
-    SaveCalculatorUsecase(),
+  final ICalculatorLocalDataSource _localDataSource =
+      CalculatorLocalDataSource();
+  late final CalculatorDataSource _dataSource = CalculatorDataSource(
+    _localDataSource,
+  );
+  late final ICalculatorRepository _repository = CalculatorRepositoryImpl(
+    _dataSource,
+  );
+  late final FetchCalculatorUsecase _fetchCalculatorUsecase =
+      FetchCalculatorUsecase(_repository);
+
+  late final SaveCalculatorUsecase _saveCalculatorUsecase =
+      SaveCalculatorUsecase(_repository);
+
+  late final CalculatorViewModel _viewModel = CalculatorViewModel(
+    _fetchCalculatorUsecase,
+    _saveCalculatorUsecase,
   );
 
   @override
