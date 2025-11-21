@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_calculator/data/data_sources/calculator_shared_prefs.dart';
-import 'package:flutter_calculator/data/data_sources/local/abstract_calculator_shared_prefs.dart';
-import 'package:flutter_calculator/data/repository/calculator_repo_impl.dart';
 import 'package:flutter_calculator/domain/entities/calculator_entity.dart';
-import 'package:flutter_calculator/domain/repository/abstract_calculator_repo.dart';
-import 'package:flutter_calculator/domain/usecase/fetch_calculator_usecase.dart';
-import 'package:flutter_calculator/domain/usecase/save_calculator_usecase.dart';
 import 'package:flutter_calculator/presentation/view_model/calculator_vm.dart';
 import 'package:flutter_calculator/ui/pages/widgets/calculator_board.dart';
 import 'package:flutter_calculator/ui/pages/widgets/calculator_button.dart';
+import 'package:provider/provider.dart';
 
 class CalculatorPage extends StatefulWidget {
   const CalculatorPage({super.key});
@@ -18,30 +13,11 @@ class CalculatorPage extends StatefulWidget {
 }
 
 class _CalculatorPageState extends State<CalculatorPage> {
-  final ICalculatorLocalDataSource _localDataSource =
-      CalculatorLocalDataSource();
-  late final CalculatorDataSource _dataSource = CalculatorDataSource(
-    _localDataSource,
-  );
-  late final ICalculatorRepository _repository = CalculatorRepositoryImpl(
-    _dataSource,
-  );
-  late final FetchCalculatorUsecase _fetchCalculatorUsecase =
-      FetchCalculatorUsecase(_repository);
-
-  late final SaveCalculatorUsecase _saveCalculatorUsecase =
-      SaveCalculatorUsecase(_repository);
-
-  late final CalculatorViewModel _viewModel = CalculatorViewModel(
-    _fetchCalculatorUsecase,
-    _saveCalculatorUsecase,
-  );
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _viewModel.load();
+      await context.read<CalculatorViewModel>().load();
     });
   }
 
@@ -51,7 +27,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
       appBar: AppBar(title: const Text("Calculator")),
       body: SafeArea(
         child: ValueListenableBuilder<CalculatorEntity>(
-          valueListenable: _viewModel,
+          valueListenable: context.read<CalculatorViewModel>(),
           builder: (context, calculator, child) => Column(
             children: [
               CalculatorBoard(number: calculator.result),
@@ -203,10 +179,10 @@ class _CalculatorPageState extends State<CalculatorPage> {
   }
 
   Future<void> _perform(String buttonText, {bool save = false}) async {
-    _viewModel.calculate(buttonText);
+    context.read<CalculatorViewModel>().calculate(buttonText);
 
     if (save) {
-      await _viewModel.save();
+      await context.read<CalculatorViewModel>().save();
     }
   }
 }
