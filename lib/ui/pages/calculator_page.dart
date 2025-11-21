@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_calculator/data/repository/calculator_repo_impl.dart';
 import 'package:flutter_calculator/domain/usecase/usecase.dart';
 import 'package:flutter_calculator/presentation/view_model/calculator_vm.dart';
 import 'package:flutter_calculator/ui/pages/widgets/calculator_board.dart';
@@ -30,7 +31,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
     return Scaffold(
       appBar: AppBar(title: const Text("Calculator")),
       body: SafeArea(
-        child: ValueListenableBuilder<Calculator>(
+        child: ValueListenableBuilder<CalculatorEntity>(
           valueListenable: _viewModel,
           builder: (context, calculator, child) => Column(
             children: [
